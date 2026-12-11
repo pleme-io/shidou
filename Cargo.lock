@@ -652,6 +652,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
+name = "pleme-hotswap"
+version = "0.1.4"
+source = "git+https://github.com/pleme-io/pleme-hotswap-derive?rev=a953772269e31074e3c3244270f2fac2f0c49d19#a953772269e31074e3c3244270f2fac2f0c49d19"
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -886,9 +891,8 @@ dependencies = [
 
 [[package]]
 name = "shikumi"
-version = "0.1.1084"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d340f2caa2bc6c020e7223bc89cd330687a9dd2aacdcfe6686f46ba1339ea1c1"
+version = "0.1.1086"
+source = "git+https://github.com/pleme-io/shikumi?rev=91f79e7f7278b2cf668eaff816dd44d0806ab180#91f79e7f7278b2cf668eaff816dd44d0806ab180"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -896,6 +900,7 @@ dependencies = [
  "gen-platform",
  "gen-types",
  "notify",
+ "pleme-hotswap",
  "schemars",
  "serde",
  "serde_json",

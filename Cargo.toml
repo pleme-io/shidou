@@ -54,3 +54,7 @@ anyhow = "1"
 [dev-dependencies]
 tempfile = "3"
 serde_json = "1"
+
+[patch.crates-io]
+shikumi = { git = "https://github.com/pleme-io/shikumi", rev = "91f79e7f7278b2cf668eaff816dd44d0806ab180" }
+pleme-hotswap = { git = "https://github.com/pleme-io/pleme-hotswap-derive", rev = "a953772269e31074e3c3244270f2fac2f0c49d19" }

@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "1208a2cfa2867f1f46f9c28977cb1b80addee4bb7652dcf9699864afa0933c0a",
+  "cargo_lock_sha256": "8e6066976b0ea82bffc9215a08c60809edb0347a91c525aaadd428afbbcc1ed9",
   "manifest_sha256": {
-    "Cargo.toml": "3eeb8162531af3133738d2deb35a2c6292fa03ac3cf6227caa5cc53aa794e199"
+    "Cargo.toml": "5f467852b7885185c4198855ce59b4b2e5c494ba0d1506b4fc28d271cdca94a8"
   },
   "target_resolves": {
     "base": {
@@ -1112,6 +1112,11 @@
         "build_dependencies": [],
         "features": []
       },
+      "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": []
+      },
       "proc-macro2-1.0.107": {
         "runtime_dependencies": [
           {
@@ -1729,7 +1734,7 @@
           },
           {
             "name": "shikumi",
-            "package_key": "shikumi-0.1.1084",
+            "package_key": "shikumi-0.1.1086-91f79e7f7278b2cf668eaff816dd44d0806ab180",
             "kind": "normal",
             "features": [],
             "uses_default_features": true,
@@ -1776,7 +1781,7 @@
         "build_dependencies": [],
         "features": []
       },
-      "shikumi-0.1.1084": {
+      "shikumi-0.1.1086-91f79e7f7278b2cf668eaff816dd44d0806ab180": {
         "runtime_dependencies": [
           {
             "name": "arc_swap",
@@ -1851,6 +1856,16 @@
             "uses_default_features": false,
             "optional": false,
             "target": "cfg(target_os = \"macos\")",
+            "tree": "target"
+          },
+          {
+            "name": "pleme_hotswap",
+            "package_key": "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
             "tree": "target"
           },
           {
@@ -4971,6 +4986,9 @@
     "pin-project-lite-0.2.17": {
       "edition": "2018"
     },
+    "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": {
+      "edition": "2024"
+    },
     "proc-macro2-1.0.107": {
       "edition": "2021",
       "build_script": "build.rs"
@@ -5058,7 +5076,7 @@
         "path": "src/lib.rs"
       }
     },
-    "shikumi-0.1.1084": {
+    "shikumi-0.1.1086-91f79e7f7278b2cf668eaff816dd44d0806ab180": {
       "edition": "2024"
     },
     "shlex-2.0.1": {
@@ -5164,6 +5182,9 @@
       "build_script": "build.rs"
     }
   },
-  "git_nar_sha256": {},
+  "git_nar_sha256": {
+    "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": "sha256-VcVi4r9l52qIkM/W9+23FGwd5NeBKHkKwXTDsczztyM=",
+    "shikumi-0.1.1086-91f79e7f7278b2cf668eaff816dd44d0806ab180": "sha256-VGTfu920njop4fOmhaHjk5IOePvPAtaK6jY/SuM1Vs8="
+  },
   "flake_metadata": {}
 }

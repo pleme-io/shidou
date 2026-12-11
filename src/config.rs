@@ -69,8 +69,44 @@ where
             T::clone(&store.get())
         }
         Err(e) => {
-            tracing::warn!("failed to load config from {}: {e}, using defaults", path.display());
+            tracing::warn!(
+                "failed to load config from {}: {e}, using defaults",
+                path.display()
+            );
             T::default()
+        }
+    }
+}
+
+pub fn load_live<T>(
+    app_name: &str,
+    builder: shikumi::live::Builder<shikumi::live::Config<T>>,
+) -> Option<shikumi::live::LiveStore<T>>
+where
+    T: Default + Clone + serde::de::DeserializeOwned + serde::Serialize + Send + Sync + 'static,
+{
+    let normalized = app_name.to_uppercase().replace('-', "_");
+    let path = shikumi::ConfigDiscovery::new(app_name)
+        .env_override(&format!("{normalized}_CONFIG"))
+        .discover()
+        .ok()?;
+    load_live_from_path(app_name, &path, builder)
+}
+
+pub fn load_live_from_path<T>(
+    app_name: &str,
+    path: &std::path::Path,
+    builder: shikumi::live::Builder<shikumi::live::Config<T>>,
+) -> Option<shikumi::live::LiveStore<T>>
+where
+    T: Default + Clone + serde::de::DeserializeOwned + serde::Serialize + Send + Sync + 'static,
+{
+    let normalized = app_name.to_uppercase().replace('-', "_");
+    match shikumi::live::LiveStore::<T>::load_and_watch(path, &format!("{normalized}_"), builder) {
+        Ok(live) => Some(live),
+        Err(e) => {
+            tracing::warn!("failed to load live config from {}: {e}", path.display());
+            None
         }
     }
 }
@@ -187,7 +223,11 @@ mod tests {
         let config_dir = dir.path().join("shidou-extra-test");
         fs::create_dir_all(&config_dir).unwrap();
         let config_file = config_dir.join("shidou-extra-test.yaml");
-        fs::write(&config_file, "value: known\nunknown_field: ignored\ncount: 3\n").unwrap();
+        fs::write(
+            &config_file,
+            "value: known\nunknown_field: ignored\ncount: 3\n",
+        )
+        .unwrap();
 
         let var = "SHIDOU_EXTRA_TEST_CONFIG";
         unsafe { env::set_var(var, config_file.to_str().unwrap()) };
@@ -289,5 +329,55 @@ mod tests {
         unsafe { env::remove_var(var) };
 
         assert_eq!(config.inner.depth, 5);
+    }
+
+    #[derive(Default, Clone, Debug, Deserialize, serde::Serialize, PartialEq)]
+    struct LiveCfg {
+        #[serde(default)]
+        theme: String,
+    }
+
+    #[test]
+    fn load_live_reads_the_same_values_as_load_config() {
+        let dir = TempDir::new().unwrap();
+        let p = dir.path().join("live.yaml");
+        std::fs::write(&p, "theme: dark\n").unwrap();
+        let plain: LiveCfg = load_config_from_path("shidou-live-a", &p);
+        let live = load_live_from_path::<LiveCfg>(
+            "shidou-live-a",
+            &p,
+            shikumi::live::Builder::new(shikumi::live::Schema::new()),
+        )
+        .unwrap();
+        assert_eq!(plain, LiveCfg::clone(&live.store.get()));
+    }
+
+    #[test]
+    fn load_live_follows_an_edit_with_no_restart() {
+        let dir = TempDir::new().unwrap();
+        let p = dir.path().join("live.yaml");
+        std::fs::write(&p, "theme: dark\n").unwrap();
+        let live = load_live_from_path::<LiveCfg>(
+            "shidou-live-b",
+            &p,
+            shikumi::live::Builder::new(shikumi::live::Schema::new()),
+        )
+        .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        std::fs::write(&p, "theme: light\n").unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while live.machine.generation() == 0 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert_eq!(live.store.get().theme, "light");
+    }
+
+    #[test]
+    fn load_live_without_a_file_is_none() {
+        let got = load_live::<LiveCfg>(
+            "shidou-live-no-such-app-xyz",
+            shikumi::live::Builder::new(shikumi::live::Schema::new()),
+        );
+        assert!(got.is_none());
     }
 }
